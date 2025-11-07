@@ -11,7 +11,7 @@ Custom PCB design for RX5808 and STM32F042.
 ## Features
 RX5808 analog video receiver has the following features:
 - 48 channels, including Raceband and Race Low
-- dBm monitoring
+- RSSI monitoring
 
 ## Hardware
 
