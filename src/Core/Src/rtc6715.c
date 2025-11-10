@@ -8,6 +8,8 @@
 
 #define DIVIDER 0x08
 
+#define DEFAULT_FREQUENCY 5865
+
 void RTC6715_Select(RTC6715_HandleTypeDef *RTC6715_Handle){
 	HAL_GPIO_WritePin(RTC6715_Handle->SPILE_PORT, RTC6715_Handle->SPILE_PIN, 0);
 }
@@ -120,7 +122,7 @@ void RTC6715_Init(RTC6715_HandleTypeDef *RTC6715_Handle){
 	
 	// Defauilt channel
 	
-	RTC6715_SetChannel(RTC6715_Handle, RACEBAND, CHANNEL_4);
+	RTC6715_SetFrequency(RTC6715_Handle, DEFAULT_FREQUENCY);
 }
 
 void RTC6715_SetFrequency(RTC6715_HandleTypeDef *RTC6715_Handle, uint16_t frequency){

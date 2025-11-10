@@ -24,9 +24,7 @@
 
 #include "rtc6715.h"
 #include "channels.h"
-#include "ssd1306.h"
-#include "ssd1306_fonts.h"
-#include <stdio.h>
+#include "display.h"
 
 /* USER CODE END Includes */
 
@@ -56,7 +54,7 @@ SPI_HandleTypeDef hspi1;
 /* USER CODE BEGIN PV */
 
 RF_BAND rf_band = BOSCAM_A;
-RF_CHANNEL rf_channel = CHANNEL_1;
+uint8_t rf_channel = 0;
 
 uint8_t button = '0';
 uint8_t change = 1;
@@ -97,33 +95,33 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 
 	switch(GPIO_Pin){
 		case SW1_Pin:
-			if(rf_channel == CHANNEL_1){
-				rf_channel = CHANNEL_8;
-			} else {
-				rf_channel--;
-			}
-			break;
-		case SW2_Pin:
-			break;
-		case SW3_Pin:
 			if(rf_band == BOSCAM_A){
 				rf_band = LOWRACE;
 			} else {
 				rf_band--;
 			}
 			break;
+		case SW2_Pin:
+			break;
+		case SW3_Pin:
+			if(rf_channel == 1){
+				rf_channel = 8;
+			} else {
+				rf_channel--;
+			}
+			break;
 		case SW4_Pin:
+			if(rf_channel == 8){
+				rf_channel = 1;
+			} else {
+				rf_channel++;
+			}
+			break;
+		case SW5_Pin:
 			if(rf_band == LOWRACE){
 				rf_band = BOSCAM_A;
 			} else {
 				rf_band++;
-			}
-			break;
-		case SW5_Pin:
-			if(rf_channel == CHANNEL_8){
-				rf_channel = CHANNEL_1;
-			} else {
-				rf_channel++;
 			}
 			break;
 		default:
@@ -132,86 +130,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 	}
 
 	change = 1;
-}
-
-void print_channel(){
-	ssd1306_Fill(Black);
-	
-	switch(rf_band){
-		case BOSCAM_A:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("A", Font_11x18, White);
-			break;
-		case BOSCAM_B:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("B", Font_11x18, White);
-			break;
-		case BOSCAM_E:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("E", Font_11x18, White);
-			break;
-		case FATSHARK:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("F", Font_11x18, White);
-			break;
-		case RACEBAND:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("R", Font_11x18, White);
-			break;
-		case LOWRACE:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteString("L", Font_11x18, White);
-			break;
-		default:
-			ssd1306_SetCursor(2,0);
-			ssd1306_WriteChar(rf_band+'0', Font_11x18, White);
-			break;
-
-	}
-	
-	switch(rf_channel){
-		case CHANNEL_1:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("1", Font_11x18, White);
-			break;	
-		case CHANNEL_2:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("2", Font_11x18, White);
-			break;
-		case CHANNEL_3:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("3", Font_11x18, White);
-			break;
-		case CHANNEL_4:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("4", Font_11x18, White);
-			break;
-		case CHANNEL_5:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("5", Font_11x18, White);
-			break;
-		case CHANNEL_6:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("6", Font_11x18, White);
-			break;
-		case CHANNEL_7:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("7", Font_11x18, White);
-			break;
-		case CHANNEL_8:
-			ssd1306_SetCursor(2,18);
-			ssd1306_WriteString("8", Font_11x18, White);
-			break;
-		default:
-			break;
-	}
-
-	char str1[10];
-	sprintf(str1, "dbm: %d", dbm);
-	ssd1306_SetCursor(40,0);
-	ssd1306_WriteString(str1, Font_11x18, White);
-
-	ssd1306_UpdateScreen();
 }
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc){
@@ -263,18 +181,10 @@ int main(void)
   RTC6715_Init(&RTC6715_1);
 
   rf_band = RACEBAND;
-  rf_channel = CHANNEL_4;
+  rf_channel = 4;
 
-  ssd1306_Init();
-
-  ssd1306_Fill(Black);
-
-  ssd1306_SetCursor(2,0);
-  ssd1306_WriteString("Cobalt", Font_11x18, White);
-  ssd1306_SetCursor(2,18);
-  ssd1306_WriteString("VRX 5.8", Font_11x18, White);
-
-  ssd1306_UpdateScreen();
+  Display_Init();
+  Display_SetupScreen();
 
   HAL_Delay(1000);
 
@@ -289,7 +199,7 @@ int main(void)
 		RTC6715_SetChannel(&RTC6715_1, rf_band, rf_channel);
 		change = 0;
 	}
-	print_channel();
+	Display_PrintChannel(rf_band, rf_channel, dbm);
 	HAL_Delay(100);
     /* USER CODE END WHILE */
 

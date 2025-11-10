@@ -41,6 +41,7 @@ Core/Src/ssd1306.c \
 Core/Src/ssd1306_fonts.c \
 Core/Src/channels.c \
 Core/Src/rtc6715.c \
+Core/Src/display.c \
 Core/Src/stm32f0xx_it.c \
 Core/Src/stm32f0xx_hal_msp.c \
 Drivers/STM32F0xx_HAL_Driver/Src/stm32f0xx_hal_adc.c \
